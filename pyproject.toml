@@ -1,0 +1,31 @@
+[project]
+name = "django-streaming-zip"
+version = "0.1.0"
+description = "Streaming ZIP downloads for Django under WSGI and ASGI"
+readme = "README.md"
+requires-python = ">=3.13"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+    "django>=5.2",
+]
+
+[project.urls]
+Source = "https://github.com/ArchiveBox/django-streaming-zip"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff", "requests", "uvicorn"]
+
+[build-system]
+requires = ["uv_build>=0.11.11,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+
+[tool.ruff]
+line-length = 140
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
