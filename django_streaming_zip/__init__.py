@@ -16,9 +16,9 @@ from django.http import HttpRequest, StreamingHttpResponse
 from django.utils.http import content_disposition_header
 
 
-def _safe_zip_stem(name: str) -> str:
+def _safe_zip_stem(name: str, fallback_name: str) -> str:
     safe_name = re.sub(r"[^A-Za-z0-9._-]+", "-", name).strip("._-")
-    return safe_name or "download"
+    return safe_name or fallback_name
 
 
 class _StreamingQueueWriter:
@@ -56,11 +56,13 @@ def build_directory_zip_response(
     request: HttpRequest,
     fullpath: Path,
     files: Callable[[threading.Event], Iterable[Path]],
+    *,
+    fallback_name: str = "download",
 ) -> StreamingHttpResponse:
     """Call files(cancelled) in the producer thread for authorized paths under fullpath."""
-    root_name = _safe_zip_stem(fullpath.name)
+    root_name = _safe_zip_stem(fullpath.name, fallback_name)
     head_only = request.method == "HEAD"
-    use_async_stream = isinstance(request, ASGIRequest)
+    use_async_stream = isinstance(request, ASGIRequest) or "scope" in request.__dict__
     output_queue: queue.Queue[bytes | BaseException | None] = queue.Queue(maxsize=8)
     cancelled = threading.Event()
     initial_chunk_target = 64 * 1024
