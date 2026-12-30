@@ -18,7 +18,7 @@ from django.core.asgi import get_asgi_application
 from django.core.wsgi import get_wsgi_application
 from django.urls import path
 
-from django_streaming_zip import build_directory_zip_response
+from django_streaming_zip import build_directory_zip_response, iter_visible_files
 
 settings.configure(ROOT_URLCONF=__name__, SECRET_KEY=token_urlsafe(), ALLOWED_HOSTS=["127.0.0.1"])
 # Keep the USGS monthly exports with the test so CI doesn't depend on a live catalog.
@@ -30,7 +30,7 @@ finished = threading.Event()
 
 
 def earthquakes(request):
-    return build_directory_zip_response(request, REPORTS, lambda cancelled: REPORTS.glob("*.csv"))
+    return build_directory_zip_response(request, REPORTS, lambda cancelled: iter_visible_files(REPORTS, cancelled))
 
 
 def source(request):
@@ -113,3 +113,18 @@ def test_directory_zip_close_stops_producer(server):
     producers[0].join(timeout=5)
     assert not producers[0].is_alive()
     assert not finished.is_set()
+
+
+def test_directory_zip_excludes_symlinks_outside_export_root(tmp_path):
+    root = tmp_path / "export"
+    root.mkdir()
+    report = next(REPORTS.glob("*.csv"))
+    (root / report.name).write_bytes(report.read_bytes())
+    (root / "alias.csv").symlink_to(root / report.name)
+    (root / ".private").mkdir()
+    (root / ".private" / report.name).write_bytes(report.read_bytes())
+    (root / "private.csv").symlink_to(root / ".private" / report.name)
+    (root / "outside.csv").symlink_to(report)
+    (root / "broken.csv").symlink_to("missing")
+    (root / "loop.csv").symlink_to("loop.csv")
+    assert list(iter_visible_files(root)) == sorted([root / "alias.csv", root / report.name])

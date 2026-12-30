@@ -1,8 +1,10 @@
 """Stream ZIP downloads from a Django view."""
 
 import asyncio
+import os
 import queue
 import re
+import stat
 import threading
 import time
 import zipfile
@@ -12,13 +14,63 @@ from contextvars import copy_context
 from pathlib import Path
 
 from django.core.handlers.asgi import ASGIRequest
-from django.http import HttpRequest, StreamingHttpResponse
+from django.http import Http404, HttpRequest, StreamingHttpResponse
 from django.utils.http import content_disposition_header
 
 
-def _safe_zip_stem(name: str, fallback_name: str) -> str:
+def safe_zip_stem(name: str, fallback_name: str) -> str:
     safe_name = re.sub(r"[^A-Za-z0-9._-]+", "-", name).strip("._-")
     return safe_name or fallback_name
+
+
+def _resolve_contained_path(root, path):
+    # A visible filename can be a link to a hidden file or another directory.
+    try:
+        resolved = path.resolve(strict=True)
+        relative = resolved.relative_to(root)
+    except (ValueError, RuntimeError, OSError) as error:
+        raise Http404 from error
+    if any(part.startswith(".") for part in relative.parts):
+        raise Http404
+    return resolved
+
+
+def iter_visible_files(root: Path, cancelled: threading.Event | None = None, *, resolve=_resolve_contained_path):
+    """Yield non-hidden files in a stable order so ZIP output is deterministic."""
+
+    if cancelled is not None and cancelled.is_set():
+        return
+    root = root.resolve()
+    for current_root, dirnames, filenames in os.walk(root):
+        # Empty directories and denied links never produce ZIP bytes, so queue
+        # shutdown cannot stop their metadata reads. Check between entries to
+        # release remote storage work as soon as an in-flight call returns.
+        if cancelled is not None and cancelled.is_set():
+            return
+        dirnames[:] = sorted(dirname for dirname in dirnames if not dirname.startswith("."))
+        directory = Path(current_root)
+        try:
+            if directory != root:
+                directory = resolve(root, directory)
+        except Http404:
+            dirnames[:] = []
+            continue
+        for filename in sorted(name for name in filenames if not name.startswith(".")):
+            if cancelled is not None and cancelled.is_set():
+                return
+            entry = directory / filename
+            # os.walk skips directory links but still yields file links; ZIP
+            # creation must not dereference those into files outside this tree.
+            # As for directory listings, ordinary files need only one lstat;
+            # resolving every file repeats the complete FUSE ancestor walk.
+            try:
+                metadata = entry.lstat()
+                if stat.S_ISLNK(metadata.st_mode):
+                    metadata = resolve(root, entry).stat()
+            except (Http404, OSError):
+                continue
+            if stat.S_ISREG(metadata.st_mode):
+                yield entry
 
 
 class _StreamingQueueWriter:
@@ -60,7 +112,7 @@ def build_directory_zip_response(
     fallback_name: str = "download",
 ) -> StreamingHttpResponse:
     """Call files(cancelled) in the producer thread for authorized paths under fullpath."""
-    root_name = _safe_zip_stem(fullpath.name, fallback_name)
+    root_name = safe_zip_stem(fullpath.name, fallback_name)
     head_only = request.method == "HEAD"
     use_async_stream = isinstance(request, ASGIRequest) or "scope" in request.__dict__
     output_queue: queue.Queue[bytes | BaseException | None] = queue.Queue(maxsize=8)

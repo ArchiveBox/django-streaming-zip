@@ -46,6 +46,7 @@ flowchart LR
 ```
 
 - **Access** · The view chooses which files the current user may download.
+- **Directory downloads** · `django_streaming_zip.iter_visible_files(root, cancelled)` walks non-hidden files in sorted order and skips links outside the directory.
 - **Filename** · The directory name determines the ZIP filename and top-level folder.
 - **Cancellation** · During a long scan, check `cancelled.is_set()` between files to stop when the client disconnects.
 - **Servers** · Supports synchronous WSGI and asynchronous ASGI requests.
@@ -54,4 +55,4 @@ flowchart LR
 
 ![Checking every member in the downloaded ZIP with unzip](docs/images/unzip.png)
 
-[Django StreamingHttpResponse](https://docs.djangoproject.com/en/5.2/ref/request-response/#streaminghttpresponse-objects) · [ArchiveBox downloads](https://github.com/ArchiveBox/ArchiveBox/blob/dev/archivebox/misc/serve_static.py) · zipstream-ng ([PyPI](https://pypi.org/project/zipstream-ng/), [GitHub](https://github.com/pR0Ps/zipstream-ng))
+[Django StreamingHttpResponse](https://docs.djangoproject.com/en/5.2/ref/request-response/#streaminghttpresponse-objects) · zipstream-ng ([PyPI](https://pypi.org/project/zipstream-ng/), [GitHub](https://github.com/pR0Ps/zipstream-ng))
