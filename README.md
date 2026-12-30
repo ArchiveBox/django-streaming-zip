@@ -56,3 +56,29 @@ flowchart LR
 ![Checking every member in the downloaded ZIP with unzip](docs/images/unzip.png)
 
 [Django StreamingHttpResponse](https://docs.djangoproject.com/en/5.2/ref/request-response/#streaminghttpresponse-objects) · zipstream-ng ([PyPI](https://pypi.org/project/zipstream-ng/), [GitHub](https://github.com/pR0Ps/zipstream-ng))
+
+## API Reference
+
+[`iter_visible_files`](#iter_visible_files) · [`build_directory_zip_response`](#build_directory_zip_response)
+
+### `iter_visible_files`
+
+[`from django_streaming_zip import iter_visible_files`](django_streaming_zip/__init__.py#L38)
+
+Use this in the file callback for [`build_directory_zip_response`](#build_directory_zip_response) to include a whole directory.
+
+It yields sorted file paths under `root`, skipping hidden entries and links outside the directory.
+Pass the writer's `cancelled` event to stop scanning if the client disconnects.
+
+`iter_visible_files(root, cancelled=None, *, resolve=_resolve_contained_path)`
+
+### `build_directory_zip_response`
+
+[`from django_streaming_zip import build_directory_zip_response`](django_streaming_zip/__init__.py#L111)
+
+Return this response from a download view to send a ZIP as the server compresses the files.
+
+The ZIP writer calls `files(cancelled)` in a background thread. Yield only paths under `fullpath` the user may download.
+The response sets the cancellation event when it closes so the writer and file scan can stop.
+
+`build_directory_zip_response(request, fullpath, files, *, fallback_name='download')`

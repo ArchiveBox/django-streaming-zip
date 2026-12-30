@@ -36,7 +36,11 @@ def _resolve_contained_path(root, path):
 
 
 def iter_visible_files(root: Path, cancelled: threading.Event | None = None, *, resolve=_resolve_contained_path):
-    """Yield non-hidden files in a stable order so ZIP output is deterministic."""
+    """Use this in the file callback for `build_directory_zip_response` to include a whole directory.
+
+    It yields sorted file paths under `root`, skipping hidden entries and links outside the directory.
+    Pass the writer's `cancelled` event to stop scanning if the client disconnects.
+    """
 
     if cancelled is not None and cancelled.is_set():
         return
@@ -74,7 +78,7 @@ def iter_visible_files(root: Path, cancelled: threading.Event | None = None, *, 
 
 
 class _StreamingQueueWriter:
-    """Expose a write-only file-like object so zipfile can stream into a queue."""
+    # Expose a write-only file-like object so zipfile can stream into a queue.
 
     def __init__(self, emit: Callable[[bytes], None]) -> None:
         self.emit = emit
@@ -111,7 +115,11 @@ def build_directory_zip_response(
     *,
     fallback_name: str = "download",
 ) -> StreamingHttpResponse:
-    """Call files(cancelled) in the producer thread for authorized paths under fullpath."""
+    """Return this response from a download view to send a ZIP as the server compresses the files.
+
+    The ZIP writer calls `files(cancelled)` in a background thread. Yield only paths under `fullpath` the user may download.
+    The response sets the cancellation event when it closes so the writer and file scan can stop.
+    """
     root_name = safe_zip_stem(fullpath.name, fallback_name)
     head_only = request.method == "HEAD"
     use_async_stream = isinstance(request, ASGIRequest) or "scope" in request.__dict__
