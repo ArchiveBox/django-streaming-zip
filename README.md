@@ -4,15 +4,40 @@
 ![Django 5.2+](https://img.shields.io/badge/Django-5.2%2B-0C4B33?logo=django&logoColor=white)
 ![Python 3.13+](https://img.shields.io/badge/Python-3.13%2B-306998?logo=python&logoColor=white)
 
-📦 A researcher comparing earthquakes from January through March needs three monthly spreadsheets. One click downloads them together as `earthquakes.zip`. For a fixed collection, you can build the ZIP ahead of time. When new reports arrive each month, Django can send the latest files to the browser as it compresses them.
+📦 Stream a ZIP download from a Django view. The browser can start downloading while the server compresses the files, without waiting for a temporary ZIP to be written to disk.
 
-Here a command-line client called `curl` downloads the three monthly CSV files. The server suggests the filename `earthquakes.zip` and sends the file in chunks.
+Useful when the files change frequently or each user can download a different selection.
 
 ![Downloading monthly earthquake reports with curl](docs/images/download.png)
 
-```sh
-uv add git+https://github.com/ArchiveBox/django-streaming-zip.git
-```
+1. **Install**
+
+   ```sh
+   uv add git+https://github.com/ArchiveBox/django-streaming-zip.git
+   ```
+
+2. **`views.py`** · Public CSV files
+
+   ```python
+   from pathlib import Path
+
+   from django.conf import settings
+   from django_streaming_zip import build_directory_zip_response
+
+
+   def download(request):
+       root = Path(settings.BASE_DIR) / "reports"
+       return build_directory_zip_response(request, root, lambda cancelled: root.glob("*.csv"))
+   ```
+
+3. **`urls.py`**
+
+   ```python
+   from django.urls import path
+   from . import views
+
+   urlpatterns = [path("download/", views.download)]
+   ```
 
 ```mermaid
 flowchart LR
@@ -20,29 +45,13 @@ flowchart LR
     D -. Disconnect .-> B
 ```
 
-A Django **view** is a function that handles a browser request. Here is a complete `urls.py` for the download. The directory name becomes the ZIP filename and the top-level folder. The function passed as the third argument chooses the files the reader can access.
-
-```python
-from pathlib import Path
-from django.conf import settings
-from django.urls import path
-from django_streaming_zip import build_directory_zip_response
-
-
-def earthquakes(request):
-    root = Path(settings.BASE_DIR) / "earthquakes"
-    return build_directory_zip_response(request, root, lambda cancelled: root.glob("*.csv"))
-
-
-urlpatterns = [path("earthquakes/", earthquakes)]
-```
-
-Visit `/earthquakes/` to download the ZIP. To check the filename and file type without downloading it, use `curl -I`. Then run `unzip -t earthquakes.zip` on the saved copy to verify all three monthly reports.
+- **Access** · The view chooses which files the current user may download.
+- **Filename** · The directory name determines the ZIP filename and top-level folder.
+- **Cancellation** · During a long scan, check `cancelled.is_set()` between files to stop when the client disconnects.
+- **Servers** · Supports synchronous WSGI and asynchronous ASGI requests.
 
 ![Checking the download name and ZIP content type with a HEAD request](docs/images/headers.png)
 
 ![Checking every member in the downloaded ZIP with unzip](docs/images/unzip.png)
 
-Both WSGI and ASGI servers can stream this response. If the reader cancels a large download, check `cancelled.is_set()` between files to stop scanning the directory. Your view controls permissions and cache headers.
-
-See Django’s [StreamingHttpResponse](https://docs.djangoproject.com/en/5.2/ref/request-response/#streaminghttpresponse-objects) and [ArchiveBox’s file downloads](https://github.com/ArchiveBox/ArchiveBox/blob/dev/archivebox/misc/serve_static.py). To stream a ZIP outside Django, see zipstream-ng ([PyPI](https://pypi.org/project/zipstream-ng/), [GitHub](https://github.com/pR0Ps/zipstream-ng)).
+[Django StreamingHttpResponse](https://docs.djangoproject.com/en/5.2/ref/request-response/#streaminghttpresponse-objects) · [ArchiveBox downloads](https://github.com/ArchiveBox/ArchiveBox/blob/dev/archivebox/misc/serve_static.py) · zipstream-ng ([PyPI](https://pypi.org/project/zipstream-ng/), [GitHub](https://github.com/pR0Ps/zipstream-ng))
