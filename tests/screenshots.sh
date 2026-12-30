@@ -27,6 +27,8 @@ capture() {
     xdotool key Return
     wait "$term"
 }
+capture headers "curl -fsSI $url"
+grep -aq 'application/zip' headers.log
 capture download "curl -fsS -D - -o img.zip $url"
 grep -aq "application/zip" download.log
 capture unzip "unzip -t img.zip"
