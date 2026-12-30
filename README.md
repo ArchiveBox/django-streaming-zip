@@ -1,11 +1,21 @@
 # django-streaming-zip
 
-Stream a directory as a ZIP download from a Django view under WSGI or ASGI. Compression starts when Django reads the response body and stops when the client disconnects.
+[![Tests](https://github.com/ArchiveBox/django-streaming-zip/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ArchiveBox/django-streaming-zip/actions/workflows/tests.yml)
+![Django 5.2+](https://img.shields.io/badge/Django-5.2%2B-0C4B33?logo=django&logoColor=white)
+![Python 3.13+](https://img.shields.io/badge/Python-3.13%2B-306998?logo=python&logoColor=white)
+
+📦 Stream a directory as a ZIP download from a Django view under WSGI or ASGI. Compression starts when Django reads the response body and stops when the client disconnects.
 
 ![Downloading Django admin icons with curl](docs/images/download.png)
 
 ```sh
 uv add git+https://github.com/ArchiveBox/django-streaming-zip.git
+```
+
+```mermaid
+flowchart LR
+    A["Allowed files"] --> B["ZIP writer"] --> C["Bounded queue"] --> D["HTTP response"]
+    D -. Disconnect .-> B
 ```
 
 Pass the request, a directory and a function that yields paths the user can download. This view serves the public link icons from Django’s admin package.
