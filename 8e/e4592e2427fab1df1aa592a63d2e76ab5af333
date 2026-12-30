@@ -1,0 +1,29 @@
+tests/earthquakes/2025-01.csv
+  s_4d5480e7cb9b7a::t_bb0a4974558562 1-8
+tests/earthquakes/2025-03.csv
+  s_4d5480e7cb9b7a::t_bb0a4974558562 1-13
+tests/earthquakes/2025-02.csv
+  s_4d5480e7cb9b7a::t_bb0a4974558562 1-4
+README.md
+  s_4d5480e7cb9b7a::t_7d685786ddba1d 7,9,11,27,32-34,37,40
+tests/screenshots.sh
+  s_4d5480e7cb9b7a::t_ea34a979edd46b 13,32,34
+tests/test_zip_download_lifecycle.py
+  s_4d5480e7cb9b7a::t_19b318950b7665 24-26,32-33,49,80-81,85,90,92-93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8ee4592e2427fab1df1aa592a63d2e76ab5af333",
+  "prompts": {},
+  "sessions": {
+    "s_4d5480e7cb9b7a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c5b7-d087-7771-acaf-9a46e7b66d73",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Nick Sweeting <git@sweeting.me>"
+    }
+  }
+}
