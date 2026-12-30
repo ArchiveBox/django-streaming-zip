@@ -1,0 +1,4 @@
+time,latitude,longitude,depth,mag,magType,nst,gap,dmin,rms,net,id,updated,place,type,horizontalError,depthError,magError,magNst,status,locationSource,magSource
+2025-02-08T23:23:14.697Z,17.6506,-82.395,14.326,7.6,mww,235,18,4.662,0.62,us,us7000pcdl,2026-11-25T10:42:43.025Z,"210 km SSW of George Town, Cayman Islands",earthquake,6.99,3.216,0.028,119,reviewed,us,us
+2025-02-23T18:16:18.073Z,-11.3195,166.2902,36,6,mww,103,37,4.198,0.99,us,us7000pfmk,2025-05-06T21:39:19.040Z,"85 km SE of Lata, Solomon Islands",earthquake,8.83,1.945,0.035,78,reviewed,us,us
+2025-02-25T22:55:45.917Z,0.3994,124.8407,21.726,6.1,mww,123,19,1.038,0.74,us,us6000pvgx,2025-05-06T21:39:13.040Z,"45 km E of Modisi, Indonesia",earthquake,5.5,3.619,0.053,34,reviewed,us,us

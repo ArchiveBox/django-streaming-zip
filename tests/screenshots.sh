@@ -10,7 +10,7 @@ RC
 capture() {
     local name=$1 args=$2
     # Capture the real terminal after curl has received every header.
-    xterm -u8 +lc -fa 'DejaVu Sans Mono' -fs 11 -geometry 82x12 -b 20 \
+    xterm -u8 +lc -fa 'DejaVu Sans Mono' -fs 11 -geometry 94x12 -b 20 \
         -fg '#e2e8f0' -bg '#101923' -xrm 'XTerm*color10: #75d8a6' \
         -xrm 'XTerm*color14: #63d7ed' -e script -qefc 'bash --rcfile bashrc -i' "$name.log" &
     local term=$! window
@@ -29,7 +29,7 @@ capture() {
 }
 capture headers "curl -fsSI $url"
 grep -aq 'application/zip' headers.log
-capture download "curl -fsS -D - -o img.zip $url"
+capture download "curl -fsS -D - -o earthquakes.zip $url"
 grep -aq "application/zip" download.log
-capture unzip "unzip -t img.zip"
+capture unzip "unzip -t earthquakes.zip"
 grep -aq "No errors detected" unzip.log

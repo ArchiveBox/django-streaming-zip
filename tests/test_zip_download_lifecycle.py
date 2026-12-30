@@ -14,7 +14,6 @@ import pytest
 import requests
 import uvicorn
 from django.conf import settings
-from django.contrib import admin
 from django.core.asgi import get_asgi_application
 from django.core.wsgi import get_wsgi_application
 from django.urls import path
@@ -22,14 +21,16 @@ from django.urls import path
 from django_streaming_zip import build_directory_zip_response
 
 settings.configure(ROOT_URLCONF=__name__, SECRET_KEY=token_urlsafe(), ALLOWED_HOSTS=["127.0.0.1"])
-ICONS = Path(admin.__file__).parent / "static/admin/img"
+# Keep the USGS monthly exports with the test so CI doesn't depend on a live catalog.
+# https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-01-01&endtime=2025-02-01&minmagnitude=6&orderby=time-asc
+REPORTS = Path(__file__).parent / "earthquakes"
 SOURCE = Path(django.__file__).parent
 started = threading.Event()
 finished = threading.Event()
 
 
-def icons(request):
-    return build_directory_zip_response(request, ICONS, lambda cancelled: ICONS.glob("icon-*link.svg"))
+def earthquakes(request):
+    return build_directory_zip_response(request, REPORTS, lambda cancelled: REPORTS.glob("*.csv"))
 
 
 def source(request):
@@ -45,7 +46,7 @@ def source(request):
     return build_directory_zip_response(request, SOURCE, files)
 
 
-urlpatterns = [path("icons/", icons), path("source/", source)]
+urlpatterns = [path("earthquakes/", earthquakes), path("source/", source)]
 
 
 @pytest.fixture(params=["wsgi", "asgi"])
@@ -76,20 +77,20 @@ def server(request):
 
 
 def test_directory_zip_download(server, tmp_path):
-    url = f"{server}/icons/"
-    saved = tmp_path / "img.zip"
+    url = f"{server}/earthquakes/"
+    saved = tmp_path / "earthquakes.zip"
     with requests.get(url, timeout=15, stream=True) as response, saved.open("wb") as output:
         assert response.status_code == 200
         assert response.headers["Content-Type"] == "application/zip"
-        assert response.headers["Content-Disposition"] == 'attachment; filename="img.zip"'
+        assert response.headers["Content-Disposition"] == 'attachment; filename="earthquakes.zip"'
         assert response.headers["X-Accel-Buffering"] == "no"
         for chunk in response.iter_content(65536):
             output.write(chunk)
     with ZipFile(saved) as archive:
-        expected = {f"img/{icon.name}": icon for icon in ICONS.glob("icon-*link.svg")}
+        expected = {f"earthquakes/{report.name}": report for report in REPORTS.glob("*.csv")}
         assert expected and sorted(archive.namelist()) == sorted(expected)
-        for name, icon in expected.items():
-            assert archive.read(name) == icon.read_bytes()
+        for name, report in expected.items():
+            assert archive.read(name) == report.read_bytes()
     if (out := os.getenv("SCREENSHOT_DIR")) and response.headers["Server"].lower() == "uvicorn":
         subprocess.run(["bash", Path(__file__).with_name("screenshots.sh"), url, Path(out).resolve()], cwd=tmp_path, check=True)
 

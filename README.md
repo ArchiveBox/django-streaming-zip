@@ -4,11 +4,11 @@
 ![Django 5.2+](https://img.shields.io/badge/Django-5.2%2B-0C4B33?logo=django&logoColor=white)
 ![Python 3.13+](https://img.shields.io/badge/Python-3.13%2B-306998?logo=python&logoColor=white)
 
-📦 A reader clicks **Download** once to get several files in a single ZIP. If everyone gets the same files, you can build the ZIP ahead of time. If each reader has access to different files, Django can start sending their download while it compresses the rest.
+📦 A researcher comparing earthquakes from January through March needs three monthly spreadsheets. One click downloads them together as `earthquakes.zip`. For a fixed collection, you can build the ZIP ahead of time. When new reports arrive each month, Django can send the latest files to the browser as it compresses them.
 
-Here a command-line client called `curl` downloads five icons from Django’s admin site. The server suggests the filename `img.zip` and sends the file in chunks.
+Here a command-line client called `curl` downloads the three monthly CSV files. The server suggests the filename `earthquakes.zip` and sends the file in chunks.
 
-![Downloading img.zip from the icons URL with curl](docs/images/download.png)
+![Downloading monthly earthquake reports with curl](docs/images/download.png)
 
 ```sh
 uv add git+https://github.com/ArchiveBox/django-streaming-zip.git
@@ -24,20 +24,20 @@ A Django **view** is a function that handles a browser request. Here is a comple
 
 ```python
 from pathlib import Path
-from django.contrib import admin
+from django.conf import settings
 from django.urls import path
 from django_streaming_zip import build_directory_zip_response
 
 
-def icons(request):
-    root = Path(admin.__file__).parent / "static/admin/img"
-    return build_directory_zip_response(request, root, lambda cancelled: root.glob("icon-*link.svg"))
+def earthquakes(request):
+    root = Path(settings.BASE_DIR) / "earthquakes"
+    return build_directory_zip_response(request, root, lambda cancelled: root.glob("*.csv"))
 
 
-urlpatterns = [path("icons/", icons)]
+urlpatterns = [path("earthquakes/", earthquakes)]
 ```
 
-Visit `/icons/` to download the ZIP. To check the filename and file type without downloading it, use `curl -I`. Then run `unzip -t img.zip` on the saved copy to verify all five icons.
+Visit `/earthquakes/` to download the ZIP. To check the filename and file type without downloading it, use `curl -I`. Then run `unzip -t earthquakes.zip` on the saved copy to verify all three monthly reports.
 
 ![Checking the download name and ZIP content type with a HEAD request](docs/images/headers.png)
 
