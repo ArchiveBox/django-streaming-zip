@@ -30,9 +30,7 @@
 
    def download(request):
        root = Path(settings.BASE_DIR) / "reports" / "earthquakes"
-       return build_directory_zip_response(
-           request, root, lambda cancelled: iter_visible_files(root, cancelled)
-       )
+       return build_directory_zip_response(request, root, lambda cancelled: iter_visible_files(root, cancelled))
    ```
 
 3. **`urls.py`**
