@@ -8,7 +8,7 @@
 
 Useful when the files change frequently or each user can download a different selection.
 
-![Downloading monthly earthquake reports with curl](docs/images/download.png)
+![Downloading monthly earthquake reports with curl](https://raw.githubusercontent.com/ArchiveBox/django-streaming-zip/main/docs/images/download.png)
 
 1. **Install**
 
@@ -51,9 +51,9 @@ flowchart LR
 - **Cancellation** · During a long scan, check `cancelled.is_set()` between files to stop when the client disconnects.
 - **Servers** · Supports synchronous WSGI and asynchronous ASGI requests.
 
-![Checking the download name and ZIP content type with a HEAD request](docs/images/headers.png)
+![Checking the download name and ZIP content type with a HEAD request](https://raw.githubusercontent.com/ArchiveBox/django-streaming-zip/main/docs/images/headers.png)
 
-![Checking every member in the downloaded ZIP with unzip](docs/images/unzip.png)
+![Checking every member in the downloaded ZIP with unzip](https://raw.githubusercontent.com/ArchiveBox/django-streaming-zip/main/docs/images/unzip.png)
 
 [Django StreamingHttpResponse](https://docs.djangoproject.com/en/5.2/ref/request-response/#streaminghttpresponse-objects) · zipstream-ng ([PyPI](https://pypi.org/project/zipstream-ng/), [GitHub](https://github.com/pR0Ps/zipstream-ng))
 
@@ -63,7 +63,7 @@ flowchart LR
 
 ### `iter_visible_files`
 
-[`from django_streaming_zip import iter_visible_files`](django_streaming_zip/__init__.py#L38)
+[`from django_streaming_zip import iter_visible_files`](https://github.com/ArchiveBox/django-streaming-zip/blob/main/django_streaming_zip/__init__.py#L38)
 
 Use this in the file callback for [`build_directory_zip_response`](#build_directory_zip_response) to include a whole directory.
 
@@ -74,7 +74,7 @@ Pass the writer's `cancelled` event to stop scanning if the client disconnects.
 
 ### `build_directory_zip_response`
 
-[`from django_streaming_zip import build_directory_zip_response`](django_streaming_zip/__init__.py#L111)
+[`from django_streaming_zip import build_directory_zip_response`](https://github.com/ArchiveBox/django-streaming-zip/blob/main/django_streaming_zip/__init__.py#L111)
 
 Return this response from a download view to send a ZIP as the server compresses the files.
 
