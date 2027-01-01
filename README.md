@@ -4,12 +4,12 @@
 ![Django 5.2+](https://img.shields.io/badge/Django-5.2%2B-0C4B33?logo=django&logoColor=white)
 ![Python 3.13+](https://img.shields.io/badge/Python-3.13%2B-306998?logo=python&logoColor=white)
 
-📦 **Download a directory or a selection of files as one ZIP.** Django starts sending the archive while it compresses the files. The server needs no temporary ZIP on disk.
+📦 **Start downloading files as a ZIP while Django compresses them.**
 
-- **Control what each person receives.** Choose the files in your view, from a single month of reports to a whole directory tree.
-- **Keep the folder structure.** Nested files retain their paths under one top-level folder.
-- **Handle slow downloads.** A bounded queue limits how far compression runs ahead of the browser. Closing the response signals the file scan and writer to stop.
-- **Serve the same view under WSGI and ASGI.** Django receives a synchronous or asynchronous stream to match the request.
+- Download selected files or a whole directory.
+- Preserve the original folder structure.
+- Save disk space by streaming directly to the browser.
+- Stop compression when the download ends.
 
 ![Downloading monthly earthquake reports with curl](https://raw.githubusercontent.com/ArchiveBox/django-streaming-zip/main/docs/images/download.png)
 
@@ -44,11 +44,11 @@
 
 ```mermaid
 flowchart LR
-    A["Allowed files"] --> B["ZIP writer"] --> C["Bounded queue"] --> D["HTTP response"]
+    A["Selected files"] --> B["Compress files as needed"] --> D["ZIP download"]
     D -. Disconnect .-> B
 ```
 
-For a CSV export, replace the callback in the same view with a filter. `iter_visible_files` skips hidden entries and links that point outside the directory.
+**Download CSV files only**
 
 ```python
 def download(request):
@@ -62,7 +62,7 @@ def download(request):
     return build_directory_zip_response(request, root, csv_files)
 ```
 
-A `HEAD` request returns the download name and content type before any files are scanned.
+`HEAD` returns the download name and content type.
 
 ![Checking the download name and ZIP content type with a HEAD request](https://raw.githubusercontent.com/ArchiveBox/django-streaming-zip/main/docs/images/headers.png)
 
