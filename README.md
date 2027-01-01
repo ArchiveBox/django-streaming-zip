@@ -96,11 +96,13 @@ Pass the writer's `cancelled` event to stop scanning if the client disconnects.
 
 [`from django_streaming_zip import build_directory_zip_response`](https://github.com/ArchiveBox/django-streaming-zip/blob/main/django_streaming_zip/__init__.py#L111)
 
-- The directory name supplies the download filename and root folder. `fallback_name` supplies a name if sanitizing the directory name leaves it empty.
+- The directory name supplies the download filename and root folder. `fallback_name` supplies a name if
+  sanitizing the directory name leaves it empty.
 - `X-Accel-Buffering: no` asks Nginx to pass chunks through as they arrive.
 - A file read error interrupts the download so a client can detect an incomplete ZIP.
 
-The ZIP writer calls `files(cancelled)` in a background thread. Yield only paths under `fullpath` the user may download.
+The ZIP writer calls `files(cancelled)` in a background thread. Yield only paths under `fullpath` the user
+may download.
 The response sets the cancellation event when it closes so the writer and file scan can stop.
 
 `build_directory_zip_response(request, fullpath, files, *, fallback_name='download')`

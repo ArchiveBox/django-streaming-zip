@@ -115,9 +115,13 @@ def build_directory_zip_response(
     *,
     fallback_name: str = "download",
 ) -> StreamingHttpResponse:
-    """Return this response from a download view to send a ZIP as the server compresses the files.
+    """- The directory name supplies the download filename and root folder. `fallback_name` supplies a name if
+      sanitizing the directory name leaves it empty.
+    - `X-Accel-Buffering: no` asks Nginx to pass chunks through as they arrive.
+    - A file read error interrupts the download so a client can detect an incomplete ZIP.
 
-    The ZIP writer calls `files(cancelled)` in a background thread. Yield only paths under `fullpath` the user may download.
+    The ZIP writer calls `files(cancelled)` in a background thread. Yield only paths under `fullpath` the user
+    may download.
     The response sets the cancellation event when it closes so the writer and file scan can stop.
     """
     root_name = safe_zip_stem(fullpath.name, fallback_name)
