@@ -79,17 +79,22 @@ unzip -t earthquakes.zip
 
 ## API Reference
 
-[`iter_visible_files`](#iter_visible_files) · [`build_directory_zip_response`](#build_directory_zip_response)
+[`safe_zip_stem`](#safe_zip_stem) · [`iter_visible_files`](#iter_visible_files) · [`build_directory_zip_response`](#build_directory_zip_response)
+
+### `safe_zip_stem`
+
+[`from django_streaming_zip import safe_zip_stem`](https://github.com/ArchiveBox/django-streaming-zip/blob/main/django_streaming_zip/__init__.py#L21)
+
+```python
+def safe_zip_stem(name: str, fallback_name: str) -> str: ...
+```
 
 ### `iter_visible_files`
 
 [`from django_streaming_zip import iter_visible_files`](https://github.com/ArchiveBox/django-streaming-zip/blob/main/django_streaming_zip/__init__.py#L38)
 
-```text
-def iter_visible_files(
-    root: Path, cancelled: threading.Event | None = None, *,
-    resolve=_resolve_contained_path,
-): ...
+```python
+def iter_visible_files(root: Path, cancelled: threading.Event | None = None, *, resolve=_resolve_contained_path): ...
 ```
 
 Use this in the file callback for [`build_directory_zip_response`](#build_directory_zip_response) to include a whole directory.
@@ -101,11 +106,9 @@ Pass the writer's `cancelled` event to stop scanning if the client disconnects.
 
 [`from django_streaming_zip import build_directory_zip_response`](https://github.com/ArchiveBox/django-streaming-zip/blob/main/django_streaming_zip/__init__.py#L111)
 
-```text
+```python
 def build_directory_zip_response(
-    request: HttpRequest, fullpath: Path,
-    files: Callable[[threading.Event], Iterable[Path]], *,
-    fallback_name: str = 'download',
+    request: HttpRequest, fullpath: Path, files: Callable[[threading.Event], Iterable[Path]], *, fallback_name: str = "download"
 ) -> StreamingHttpResponse: ...
 ```
 
