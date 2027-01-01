@@ -85,16 +85,29 @@ unzip -t earthquakes.zip
 
 [`from django_streaming_zip import iter_visible_files`](https://github.com/ArchiveBox/django-streaming-zip/blob/main/django_streaming_zip/__init__.py#L38)
 
+```text
+def iter_visible_files(
+    root: Path, cancelled: threading.Event | None = None, *,
+    resolve=_resolve_contained_path,
+): ...
+```
+
 Use this in the file callback for [`build_directory_zip_response`](#build_directory_zip_response) to include a whole directory.
 
 It yields sorted file paths under `root`, skipping hidden entries and links outside the directory.
 Pass the writer's `cancelled` event to stop scanning if the client disconnects.
 
-`iter_visible_files(root, cancelled=None, *, resolve=_resolve_contained_path)`
-
 ### `build_directory_zip_response`
 
 [`from django_streaming_zip import build_directory_zip_response`](https://github.com/ArchiveBox/django-streaming-zip/blob/main/django_streaming_zip/__init__.py#L111)
+
+```text
+def build_directory_zip_response(
+    request: HttpRequest, fullpath: Path,
+    files: Callable[[threading.Event], Iterable[Path]], *,
+    fallback_name: str = 'download',
+) -> StreamingHttpResponse: ...
+```
 
 - The directory name supplies the download filename and root folder. `fallback_name` supplies a name if
   sanitizing the directory name leaves it empty.
@@ -104,5 +117,3 @@ Pass the writer's `cancelled` event to stop scanning if the client disconnects.
 The ZIP writer calls `files(cancelled)` in a background thread. Yield only paths under `fullpath` the user
 may download.
 The response sets the cancellation event when it closes so the writer and file scan can stop.
-
-`build_directory_zip_response(request, fullpath, files, *, fallback_name='download')`
